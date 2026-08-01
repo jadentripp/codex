@@ -36,8 +36,14 @@ pub(crate) fn model_supports_multi_agent_backend(
     model: &ModelPreset,
     multi_agent_version: MultiAgentVersion,
 ) -> bool {
+    // Upstream restricts V2 spawning to models tagged V2 (Sol, Terra), which excludes
+    // V1-tagged models like Luna. Allow any catalog model with a known multi-agent
+    // version to be spawned under V2 so cheaper models can serve as subagents.
     multi_agent_version != MultiAgentVersion::V2
-        || model.multi_agent_version == Some(multi_agent_version)
+        || matches!(
+            model.multi_agent_version,
+            Some(MultiAgentVersion::V1 | MultiAgentVersion::V2)
+        )
 }
 
 pub(crate) fn function_arguments(payload: ToolPayload) -> Result<String, FunctionCallError> {
